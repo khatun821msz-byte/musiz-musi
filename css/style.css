@@ -501,3 +501,50 @@ kbd { background: var(--surface-2); border-radius: 6px; padding: 1px 6px; font-s
 html.ios .search input, html.ios .input, html.ios select, html.ios textarea, html.ios .muzi-search input { font-size: 16px; } /* stops iOS zooming in on tap */
 html.ios body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 html.ios input, html.ios textarea { -webkit-user-select: text; user-select: text; }
+
+/* ---------- Downloader ---------- */
+.dl-btn { flex: none; width: 40px; height: 40px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
+.dl-btn svg { width: 21px; height: 21px; }
+.dl-box { display: grid; gap: 12px; }
+.dl-input { display: flex; gap: 8px; min-width: 0; }
+.dl-input .input { flex: 1 1 0; min-width: 0; height: 46px; font-size: 16px; }
+.dl-input .btn { flex: none; height: 46px; }
+.dl-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.dl-row .chips { overflow: visible; padding: 0; }
+.dl-row .chip svg, .dl-head .chip svg { width: 16px; height: 16px; }
+.dl-row .btn.primary { flex: 1 1 140px; justify-content: center; height: 46px; }
+.dl-pc { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13.5px; color: var(--muted); }
+.dl-pc:empty { display: none; }
+.dl-pc > span:not(.dot) { flex: 1 1 160px; min-width: 0; }
+.dl-pc b { color: var(--text); }
+.dl-pc .dot { width: 9px; height: 9px; border-radius: 50%; background: #fbbf24; flex: none; }
+.dl-pc .dot.ok { background: #4ade80; } .dl-pc .dot.off { background: #f87171; }
+.sec-title { font-size: 18px; font-weight: 750; margin: 18px 0 12px; }
+.dl-sites { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 12px 8px; }
+.dl-site { display: grid; justify-items: center; gap: 6px; padding: 4px 0; color: var(--text); background: none; border: 0; cursor: pointer; min-width: 0; }
+.dl-ico { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; box-shadow: 0 6px 16px rgba(0,0,0,.3); }
+.dl-ico svg { width: 30px; height: 30px; }
+.dl-site small { font-size: 12px; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl-howto { font-size: 13px; margin: 12px 0 0; line-height: 1.5; }
+.dl-note { font-size: 12px; margin-top: 18px; opacity: .8; }
+.dl-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.dl-head .sec-title { margin: 12px 0; }
+.dl-jobs { display: grid; gap: 12px; }
+.dl-job { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.dl-kind { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 22%, transparent); flex: none; }
+.dl-kind svg { width: 20px; height: 20px; }
+.dl-jt { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.dl-jt b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl-jt small { font-size: 12.5px; color: var(--muted); }
+.dl-jt .err { color: #f87171; }
+.dl-bar { height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.dl-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .4s; }
+.vtag { display: inline-block; font-size: 9.5px; font-weight: 800; letter-spacing: .06em; padding: 1px 5px; border-radius: 4px; margin-right: 6px; background: var(--accent); color: #fff; vertical-align: 1px; }
+@media (max-width: 420px) { .dl-btn { width: 36px; height: 36px; } .dl-sites { grid-template-columns: repeat(4, minmax(0, 1fr)); } .dl-ico { width: 50px; height: 50px; } }
+
+/* ---------- video in Now Playing ---------- */
+#npVideo { display: none; }
+.np.is-video #npVideo { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; border-radius: 18px; z-index: 2; }
+.np.is-video .np-art-wrap { width: min(96cqw, 100%); height: min(96cqh, 100%); aspect-ratio: auto; }
+.np.is-video #npArt, .np.is-video #viz { visibility: hidden; }
+.np.is-video.video-big .np-meta, .np.is-video.video-big .np-muzi { display: none; }

@@ -14,7 +14,7 @@ BT = glob.glob(os.path.join(SDK, 'build-tools', '*'))[0]
 ANDROID_JAR = glob.glob(os.path.join(SDK, 'platforms', 'android-34*', 'android.jar'))[0]
 OUT = os.path.join(HERE, 'build')
 APK = os.path.join(WEB, 'Musiz-Musi.apk')
-VERSION_CODE, VERSION_NAME = 3, '1.2'
+VERSION_CODE, VERSION_NAME = 4, '1.3'
 
 env = dict(os.environ, JAVA_HOME=JDK, PATH=os.path.join(JDK, 'bin') + os.pathsep + os.environ['PATH'])
 

@@ -14,3 +14,5 @@ _test/
 media/
 __pycache__/
 *.idsig
+helper/config.json
+helper/cookies.txt

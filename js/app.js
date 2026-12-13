@@ -310,6 +310,7 @@ const App = (() => {
   }
   let pendingScan = false;
   window.MusizNative = {
+    link(url, mode) { if (window.Downloader) Downloader.receive(url, mode); },
     action(a, arg) {
       if (a === 'play') Engine.play(); else if (a === 'pause') Engine.pause(); else if (a === 'toggle') Engine.toggle();
       else if (a === 'next') Engine.next(); else if (a === 'prev') Engine.prev(); else if (a === 'seek') Engine.seek(arg / 1000);
@@ -438,6 +439,8 @@ const App = (() => {
     const tab = { home: 'home', songs: 'songs', album: 'songs', artist: 'songs', folder: 'songs', genre: 'songs', playlists: 'playlists', playlist: 'playlists', smart: 'playlists', mix: 'home', eq: 'eq', settings: 'settings', duplicates: 'settings' }[v.name];
     $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.go === tab));
     renderSelbar(); markPlaying();
+    $('#view').onclick = null;
+    if (BINDS[v.name]) BINDS[v.name](v.arg);
     if (v.name === 'eq') bindEq();
     if (v.name === 'settings') bindSettings();
   }
@@ -463,7 +466,7 @@ const App = (() => {
         ${opts.grip ? `<span class="grip" data-grip>${ic('grip')}</span>` : ''}
         ${opts.numbered ? `<span class="idx">${opts.trackNo && s.track ? s.track : i + 1}</span>` : ''}
         ${opts.noArt ? '' : artHtml(s)}
-        <div class="r-text"><div class="r-title">${esc(s.title)}</div><div class="r-sub">${esc(sub)}</div></div>
+        <div class="r-text"><div class="r-title">${esc(s.title)}</div><div class="r-sub">${s.kind === 'video' ? '<span class="vtag">VIDEO</span>' : ''}${esc(sub)}</div></div>
         <span class="r-dur">${s.duration ? fmt(s.duration) : ''}</span>
         <button class="ibtn${s.fav ? ' fav' : ''}" data-act="fav" data-id="${s.id}" aria-label="Favourite">${ic(s.fav ? 'heart-fill' : 'heart')}</button>
         <button class="ibtn" data-act="menu" data-id="${s.id}" data-ctx="${ctx}" data-i="${i}" aria-label="More">${ic('more')}</button>
@@ -491,6 +494,8 @@ const App = (() => {
   const collCard = (open, ids, title, sub, round) => `<button class="card${round ? ' round' : ''}" data-open="${open}">${collArt(ids, 'md', title)}<b>${esc(title)}</b><small>${esc(sub)}</small></button>`;
   function section(title, body, more) { return `<section class="section"><div class="section-head"><h2>${esc(t(title))}</h2>${more ? `<button data-open="${more}">${t('See all')}</button>` : ''}</div>${body}</section>`; }
 
+  const BINDS = {};
+  function registerView(name, html, bind) { VIEWS[name] = html; if (bind) BINDS[name] = bind; }
   const VIEWS = {
     home() {
       const all = visibleSongs();
@@ -1352,6 +1357,7 @@ const App = (() => {
 
   $('#miniOpen').onclick = openNP;
   $('#muziBtn').onclick = () => Muzi.open();
+  $('#dlBtn').onclick = () => go('downloads');
   const seekEl = $('#seek');
   seekEl.addEventListener('input', () => { seeking = true; const d = Engine.el().duration; $('#tCur').textContent = fmt(seekEl.value / 1000 * d); });
   seekEl.addEventListener('change', () => { const d = Engine.el().duration; if (isFinite(d)) Engine.seek(seekEl.value / 1000 * d); seeking = false; });
@@ -1445,6 +1451,6 @@ const App = (() => {
   return {
     S, $, $$, esc, enc, fmt, fmtLong, ic, uid, artHtml, artUrl, dropArt, phStyle, toast, hideToast, pushOverlay, popOverlay, openSheet, closeSheet, sheetHead, prompt2, confirm2,
     saveSong, savePlaylist, saveSettings, invalidate, render, softRefresh, go, back, visibleSongs, sortIds, createPlaylist, plIds, getFile, getUrl,
-    NATIVE, IOS, IOS_APP, pickImage, shrinkImage, makeSortable, updateTrackUI, importEntries, totalDur, setRange, splitArtists, keyOf, urlCache, Car, PRESETS, boot,
+    NATIVE, IOS, IOS_APP, songList, registerView, pickImage, shrinkImage, makeSortable, updateTrackUI, importEntries, totalDur, setRange, splitArtists, keyOf, urlCache, Car, PRESETS, boot,
   };
 })();

@@ -25,6 +25,8 @@ final class Bridge {
 
     Bridge(MainActivity a) { act = a; }
 
+    @JavascriptInterface public void openBrowser(String url) { act.runOnUiThread(() -> act.openBrowser(url)); }
+
     @JavascriptInterface public boolean hasAudioPermission() { return act.hasMusicPermission(); }
 
     @JavascriptInterface public void requestAudioPermission() { act.runOnUiThread(act::requestMusicPermission); }

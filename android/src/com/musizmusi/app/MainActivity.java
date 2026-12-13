@@ -19,6 +19,8 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import org.json.JSONObject;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,6 +28,9 @@ public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
     static final int REQ_FILE = 11, REQ_PERM = 12;
     static MainActivity current;
+    static final String ACTION_LINK = "com.musizmusi.app.LINK";
+    private String pendingUrl, pendingMode;
+    private boolean pageReady;
 
     WebView web;
     private ValueCallback<Uri[]> fileCallback;
@@ -57,12 +62,18 @@ public class MainActivity extends Activity {
         web.setInitialScale(0);
         web.setHorizontalScrollBarEnabled(false);
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW); // lets the app reach the PC downloader on home Wi-Fi
 
         web.addJavascriptInterface(new Bridge(this), "MusizAndroid");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
                 return LocalServer.handle(MainActivity.this, req);
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                if (!pageReady && url != null && url.contains(HOST)) { pageReady = true; view.postDelayed(MainActivity.this::deliverLink, 1500); }
             }
 
             @Override
@@ -83,6 +94,7 @@ public class MainActivity extends Activity {
             }
         });
 
+        takeLink(getIntent());
         if (saved != null) web.restoreState(saved);
         else web.loadUrl("https://" + HOST + "/index.html");
     }
@@ -137,6 +149,39 @@ public class MainActivity extends Activity {
             return;
         }
         super.onActivityResult(req, res, data);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        takeLink(intent);
+        if (pageReady) deliverLink();
+    }
+
+    /** A link from our in-app browser, or "Share → Musiz Musi" from YouTube / Instagram / any app. */
+    private void takeLink(Intent i) {
+        if (i == null) return;
+        String url = null, mode = null;
+        if (ACTION_LINK.equals(i.getAction())) { url = i.getStringExtra("url"); mode = i.getStringExtra("mode"); }
+        else if (Intent.ACTION_SEND.equals(i.getAction())) url = i.getStringExtra(Intent.EXTRA_TEXT);
+        else if (Intent.ACTION_VIEW.equals(i.getAction()) && i.getData() != null && !HOST.equals(i.getData().getHost())) url = i.getData().toString();
+        if (url == null || url.trim().isEmpty()) return;
+        pendingUrl = url; pendingMode = mode;
+        i.setAction(Intent.ACTION_MAIN); // don't handle it twice
+    }
+
+    private void deliverLink() {
+        if (pendingUrl == null || web == null) return;
+        String code = "window.MusizNative && MusizNative.link(" + JSONObject.quote(pendingUrl) + "," + (pendingMode == null ? "null" : JSONObject.quote(pendingMode)) + ")";
+        pendingUrl = null; pendingMode = null;
+        web.evaluateJavascript(code, null);
+    }
+
+    void openBrowser(String url) {
+        Intent i = new Intent(this, BrowserActivity.class);
+        i.putExtra("url", url);
+        startActivity(i);
     }
 
     void requestMusicPermission() {
