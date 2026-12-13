@@ -612,3 +612,11 @@ html.ios input, html.ios textarea { -webkit-user-select: text; user-select: text
 @keyframes crShake { 20%, 60% { translate: -8px 0; } 40%, 80% { translate: 8px 0; } }
 @keyframes crIn { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .cr *, .cr-petals span { animation: none !important; } .cr-in { opacity: 1; } .cr-petals { display: none; } }
+
+/* video: Now Playing at the video's own shape, mini player 16:9 box */
+.np.is-video .np-art-wrap { width: min(100cqw, calc(100cqh * var(--vr, 1.7778))); height: auto; aspect-ratio: var(--vr, 1.7778); max-height: 100cqh; }
+.np.is-video #npVideo { position: absolute; inset: 0; width: 100%; height: 100%; }
+.np.is-video.video-big .np-art-wrap { width: min(100cqw, calc(100cqh * var(--vr, 1.7778))); }
+.mini #npVideo { display: none; }
+.mini.is-video #npVideo { display: block; position: static; width: 82px; height: 46px; flex: none; object-fit: cover; border-radius: 8px; background: #000; }
+.mini.is-video #miniArt { display: none; }

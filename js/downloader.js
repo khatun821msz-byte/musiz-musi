@@ -257,31 +257,50 @@ const Downloader = (() => {
   return { open: () => A.go('downloads'), receive, connect, start };
 })();
 
-/* ---------- video playback in Now Playing (audio keeps going on the lock screen) ---------- */
+/* ---------- video playback: mini player box + Now Playing (sound keeps going on the lock screen) ---------- */
 const VideoView = (() => {
   const A = App;
-  let v = null, curId = null;
+  const VID_EXT = /^(mp4|m4v|mov|webm|3gp|mkv)$/i;
+  let v = null, curId = null, isVid = false;
+  const np = () => document.getElementById('np');
+  const candidate = s => !!s && (s.kind === 'video' || (s.kind !== 'audio' && (/^video\//.test(s.mime || '') || VID_EXT.test(s.ext || ''))));
   function el() {
     if (v) return v;
     v = document.createElement('video');
     v.id = 'npVideo'; v.muted = true; v.defaultMuted = true; v.playsInline = true; v.preload = 'auto';
     v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.setAttribute('muted', ''); v.disablePictureInPicture = true;
-    v.onclick = () => document.getElementById('np').classList.toggle('video-big');
+    v.addEventListener('click', e => { if (v.closest('#np')) { e.stopPropagation(); np().classList.toggle('video-big'); } });
+    v.addEventListener('loadedmetadata', () => {
+      const s = A.S.songs.get(curId); if (!s) return;
+      const real = v.videoWidth > 0;
+      if (s.kind !== (real ? 'video' : 'audio')) { s.kind = real ? 'video' : 'audio'; A.saveSong(s); }
+      np().style.setProperty('--vr', real ? (v.videoWidth / v.videoHeight).toFixed(4) : '1');
+      show(real); sync(true);
+    });
     return v;
+  }
+  function show(on) {
+    isVid = on;
+    np().classList.toggle('is-video', on);
+    document.getElementById('mini').classList.toggle('is-video', on);
+    if (!on) np().classList.remove('video-big');
+    place();
+  }
+  /** One video element: in the full player when it is open, otherwise in the small player bar. */
+  function place() {
+    if (!v || !curId) return;
+    const target = !np().hidden ? document.getElementById('npArtWrap') : document.getElementById('miniOpen');
+    if (v.parentNode !== target) { target.prepend(v); sync(true); }
   }
   async function onTrack() {
     const item = Engine.current(), s = item && A.S.songs.get(item.id);
-    const isVid = !!(s && s.kind === 'video');
-    document.getElementById('np').classList.toggle('is-video', isVid);
-    document.getElementById('mini').classList.toggle('is-video', isVid);
-    if (!isVid) { if (v) { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } curId = null; return; }
-    const wrap = document.getElementById('npArtWrap'); const x = el();
-    if (x.parentNode !== wrap) wrap.appendChild(x);
-    if (curId !== s.id) { curId = s.id; x.src = await A.getUrl(s.id); }
-    sync(true);
+    if (!candidate(s)) { if (v) { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } curId = null; show(false); return; }
+    const x = el();
+    if (curId !== s.id) { curId = s.id; show(s.kind === 'video'); place(); x.src = await A.getUrl(s.id); }
+    else { show(s.kind === 'video'); sync(true); }
   }
   function sync(force) {
-    if (!v || !curId || document.hidden) return;
+    if (!v || !curId || !isVid || document.hidden) return;
     const a = Engine.el(); if (!a) return;
     if (force || Math.abs(v.currentTime - a.currentTime) > 0.3) { try { v.currentTime = a.currentTime; } catch (e) {} }
     v.playbackRate = a.playbackRate || 1;
@@ -291,7 +310,8 @@ const VideoView = (() => {
   Engine.on('track', onTrack);
   Engine.on('state', () => sync(false));
   Engine.on('position', () => sync(false));
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => sync(true), 120); else if (v) v.pause(); });
+  new MutationObserver(place).observe(np(), { attributes: true, attributeFilter: ['hidden'] });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => sync(true), 150); else if (v) v.pause(); });
   setInterval(() => sync(false), 2000);
   return { onTrack, sync };
 })();

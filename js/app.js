@@ -20,7 +20,7 @@ const App = (() => {
       return { arrayBuffer: async () => { if (b <= a) return new ArrayBuffer(0); const r = await fetch(url, { headers: { Range: `bytes=${a}-${b - 1}` } }); const buf = await r.arrayBuffer(); return r.status === 206 ? buf : buf.slice(a, b); } };
     }
   }
-  const AUDIO_EXT = /\.(mp3|wav|flac|aac|m4a|mp4|ogg|oga|opus|wma|webm|weba|aiff?|alac|amr|3gp)$/i;
+  const AUDIO_EXT = /\.(mp3|wav|flac|aac|m4a|mp4|m4v|mov|ogg|oga|opus|wma|webm|weba|aiff?|alac|amr|3gp)$/i;
 
   /* ---------- i18n ---------- */
   const I18N = {
