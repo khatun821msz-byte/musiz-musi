@@ -1,0 +1,27 @@
+name: MusizMusi
+options:
+  bundleIdPrefix: com.musizmusi
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  MusizMusi:
+    type: application
+    platform: iOS
+    sources:
+      - path: MusizMusi
+      - path: www
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.musizmusi.app
+        PRODUCT_NAME: Musiz Musi
+        MARKETING_VERSION: "1.1"
+        CURRENT_PROJECT_VERSION: "2"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_FILE: MusizMusi/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""

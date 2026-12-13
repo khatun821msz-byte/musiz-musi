@@ -1,0 +1,15 @@
+# build outputs
+android/build/
+ios/www/
+ios/build/
+ios/Payload/
+ios/*.xcodeproj/
+*.apk
+*.ipa
+# signing secrets: never commit
+android/*.keystore
+android/keystore.properties
+# scratch
+_test/
+media/
+__pycache__/
