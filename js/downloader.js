@@ -270,6 +270,7 @@ const VideoView = (() => {
     v.id = 'npVideo'; v.muted = true; v.defaultMuted = true; v.playsInline = true; v.preload = 'auto';
     v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.setAttribute('muted', ''); v.disablePictureInPicture = true;
     v.addEventListener('click', e => { if (v.closest('#np')) { e.stopPropagation(); np().classList.toggle('video-big'); } });
+    v.addEventListener('error', () => { if (curId) show(false); });
     v.addEventListener('loadedmetadata', () => {
       const s = A.S.songs.get(curId); if (!s) return;
       const real = v.videoWidth > 0;
@@ -296,8 +297,9 @@ const VideoView = (() => {
     const item = Engine.current(), s = item && A.S.songs.get(item.id);
     if (!candidate(s)) { if (v) { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } curId = null; show(false); return; }
     const x = el();
-    if (curId !== s.id) { curId = s.id; show(s.kind === 'video'); place(); x.src = await A.getUrl(s.id); }
-    else { show(s.kind === 'video'); sync(true); }
+    // Treat it as video straight away: iPhone only loads a video's picture once it is told to play.
+    if (curId !== s.id) { curId = s.id; show(true); place(); x.src = await A.getUrl(s.id); x.load(); sync(true); }
+    else { show(true); sync(true); }
   }
   function sync(force) {
     if (!v || !curId || !isVid || document.hidden) return;

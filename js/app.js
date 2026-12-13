@@ -1218,8 +1218,7 @@ const App = (() => {
         ${row('Restore backup', 'Merge a backup file into this library', `<button class="btn sm" data-act="restore">${ic('upload')} Restore</button>`)}
         ${row('Reset app', 'Removes all songs, playlists and settings from Musiz Musi (your original files are not touched)', `<button class="btn sm danger" data-act="reset-all">Reset</button>`)}
       </div>
-      ${NATIVE || IOS_APP ? '' : `<div class="set-group"><h3>Credits</h3>${row('Credits 🌷', 'A little note for someone special', `<button class="btn sm primary" data-act="open-credits">${ic('heart')} Open</button>`)}</div>`}
-      <p class="muted" style="text-align:center;font-size:12.5px">Musiz Musi · offline music player · <kbd>Space</kbd> play/pause · <kbd>←</kbd><kbd>→</kbd> seek · <kbd>N</kbd>/<kbd>P</kbd> next/previous · <kbd>M</kbd> Muzi</p>`;
+      <p class="muted" style="text-align:center;font-size:12.5px">Musiz Musi · offline music player · <kbd>Space</kbd> play/pause · <kbd>←</kbd><kbd>→</kbd> seek · <kbd>N</kbd>/<kbd>P</kbd> next/previous · <kbd>M</kbd> Muzi</p>${NATIVE || IOS_APP ? '' : '<p style="text-align:center;margin:6px 0 18px"><button class="credit-link" data-act="open-credits">Credit</button></p>'}`;
     },
   };
   function bindSettings() {
