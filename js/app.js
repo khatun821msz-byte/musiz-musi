@@ -310,7 +310,7 @@ const App = (() => {
   }
   let pendingScan = false;
   window.MusizNative = {
-    link(url, mode) { if (window.Downloader) Downloader.receive(url, mode); },
+    link(url, mode) { if (typeof Downloader !== 'undefined') Downloader.receive(url, mode); },
     action(a, arg) {
       if (a === 'play') Engine.play(); else if (a === 'pause') Engine.pause(); else if (a === 'toggle') Engine.toggle();
       else if (a === 'next') Engine.next(); else if (a === 'prev') Engine.prev(); else if (a === 'seek') Engine.seek(arg / 1000);
@@ -1218,6 +1218,7 @@ const App = (() => {
         ${row('Restore backup', 'Merge a backup file into this library', `<button class="btn sm" data-act="restore">${ic('upload')} Restore</button>`)}
         ${row('Reset app', 'Removes all songs, playlists and settings from Musiz Musi (your original files are not touched)', `<button class="btn sm danger" data-act="reset-all">Reset</button>`)}
       </div>
+      ${NATIVE || IOS_APP ? '' : `<div class="set-group"><h3>Credits</h3>${row('Credits 🌷', 'A little note for someone special', `<button class="btn sm primary" data-act="open-credits">${ic('heart')} Open</button>`)}</div>`}
       <p class="muted" style="text-align:center;font-size:12.5px">Musiz Musi · offline music player · <kbd>Space</kbd> play/pause · <kbd>←</kbd><kbd>→</kbd> seek · <kbd>N</kbd>/<kbd>P</kbd> next/previous · <kbd>M</kbd> Muzi</p>`;
     },
   };
@@ -1314,6 +1315,7 @@ const App = (() => {
       case 'add-exclude': { const w = await prompt2('Exclude folders containing…', '', 'e.g. WhatsApp'); if (w) { S.settings.exclude.push(w); saveSettings(); invalidate(); render(); } break; }
       case 'rm-exclude': S.settings.exclude.splice(+d.i, 1); saveSettings(); invalidate(); render(); break;
       case 'open-dups': go('duplicates'); break;
+      case 'open-credits': if (typeof Credits !== 'undefined') Credits.open(); break;
       case 'backup': Tools.backup(); break;
       case 'restore': Tools.restorePick(); break;
       case 'reset-all': if (await confirm2('Reset Musiz Musi?', 'All songs, playlists, Muzi lists and settings will be removed from the app. Your original music files stay on your device.', 'Reset everything', true)) { Engine.pause(); for (const s of ['songs', 'blobs', 'playlists', 'muzi', 'kv', 'dirs']) await DB.clear(s); location.reload(); } break;
