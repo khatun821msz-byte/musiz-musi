@@ -434,6 +434,7 @@ const App = (() => {
 
   function render() {
     S.lists = {}; S.listShown = {};
+    if (S.view.name === 'downloads' && !NATIVE && !IOS_APP) S.view = { name: 'home', arg: null };
     const v = S.view; const fn = VIEWS[v.name] || VIEWS.home;
     $('#view').innerHTML = `<div class="wrap">${fn(v.arg)}</div>`;
     const tab = { home: 'home', songs: 'songs', album: 'songs', artist: 'songs', folder: 'songs', genre: 'songs', playlists: 'playlists', playlist: 'playlists', smart: 'playlists', mix: 'home', eq: 'eq', settings: 'settings', duplicates: 'settings' }[v.name];
@@ -1357,7 +1358,8 @@ const App = (() => {
 
   $('#miniOpen').onclick = openNP;
   $('#muziBtn').onclick = () => Muzi.open();
-  $('#dlBtn').onclick = () => go('downloads');
+  // Downloader only in the Android and iPhone apps, not in the Safari / website version
+  if (NATIVE || IOS_APP) $('#dlBtn').onclick = () => go('downloads'); else $('#dlBtn').remove();
   const seekEl = $('#seek');
   seekEl.addEventListener('input', () => { seeking = true; const d = Engine.el().duration; $('#tCur').textContent = fmt(seekEl.value / 1000 * d); });
   seekEl.addEventListener('change', () => { const d = Engine.el().duration; if (isFinite(d)) Engine.seek(seekEl.value / 1000 * d); seeking = false; });
