@@ -13,3 +13,4 @@ android/keystore.properties
 _test/
 media/
 __pycache__/
+*.idsig
