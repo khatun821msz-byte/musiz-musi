@@ -304,8 +304,10 @@ const VideoView = (() => {
   function sync(force) {
     if (!v || !curId || !isVid || document.hidden) return;
     const a = Engine.el(); if (!a) return;
-    if (force || Math.abs(v.currentTime - a.currentTime) > 0.3) { try { v.currentTime = a.currentTime; } catch (e) {} }
-    v.playbackRate = a.playbackRate || 1;
+    const rate = a.playbackRate || 1, drift = v.currentTime - a.currentTime;
+    if (force || Math.abs(drift) > 0.9) { try { v.currentTime = a.currentTime; } catch (e) {} v.playbackRate = rate; }
+    else if (Math.abs(drift) > 0.12) v.playbackRate = rate * (drift > 0 ? 0.94 : 1.06);
+    else if (v.playbackRate !== rate) v.playbackRate = rate;
     if (Engine.st.playing && v.paused) v.play().catch(() => {});
     if (!Engine.st.playing && !v.paused) v.pause();
   }
@@ -314,6 +316,6 @@ const VideoView = (() => {
   Engine.on('position', () => sync(false));
   new MutationObserver(place).observe(np(), { attributes: true, attributeFilter: ['hidden'] });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => sync(true), 150); else if (v) v.pause(); });
-  setInterval(() => sync(false), 2000);
+  setInterval(() => sync(false), 1000);
   return { onTrack, sync };
 })();

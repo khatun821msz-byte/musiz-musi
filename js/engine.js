@@ -21,6 +21,7 @@ const Engine = (() => {
     sleep: { until: 0, endOfTrack: false },
   };
   let xfading = false, preloadedFor = null, lastPos = 0;
+  let want = false, loading = false, stuckTicks = 0; // want = the user expects music to be playing
 
   /* ---------- decks ---------- */
   function makeDeck() {
@@ -153,20 +154,33 @@ const Engine = (() => {
       active = 1 - active;
     }
     st.index = i; st.rep = rep; xfading = false; preloadedFor = null;
+    loading = true;
     const ok = await loadDeck(d, item.id);
+    loading = false;
     if (!ok) { emit('track', cur()); return; }
     try { if (at) d.el.currentTime = at; else if (sameSong) d.el.currentTime = 0; } catch (e) {}
     if (ctx) ramp(d.fade.gain, 1, 0.02);
     emit('track', cur()); updateSession();
-    if (autoplay) { await playEl(d, st.fx.fade && !sameSong ? 0.35 : 0); }
+    if (autoplay) { await playEl(d, st.fx.fade && !sameSong ? 0.35 : 0); checkStarted(d); }
     else { st.playing = false; emit('state'); }
   }
 
   async function playEl(d, fadeIn) {
     ensureCtx();
     if (ctx && fadeIn) { d.fade.gain.cancelScheduledValues(ctx.currentTime); d.fade.gain.setValueAtTime(0.0001, ctx.currentTime); }
+    want = true;
     try { await d.el.play(); } catch (e) { if (e.name !== 'AbortError') emit('error', { id: d.songId, msg: 'Playback blocked: tap play again.' }); return; }
     if (ctx) ramp(d.fade.gain, 1, fadeIn || 0.02);
+  }
+  /* Older iPhones sometimes ignore a restart from 0 after a song ends. If nothing is moving a moment later, reload and play again. */
+  function checkStarted(d) {
+    const id = d.songId, t0 = Date.now();
+    setTimeout(async () => {
+      if (!want || curDeck() !== d || d.songId !== id || xfading) return;
+      if (!d.el.paused && d.el.currentTime > 0.05) return;
+      const u = d.el.src; if (!u) return;
+      try { d.el.src = u; d.el.load(); d.el.currentTime = 0; await d.el.play(); } catch (e) {}
+    }, 1300);
   }
 
   /* next item for auto-advance (end of song) or user skip */
@@ -180,12 +194,13 @@ const Engine = (() => {
   }
 
   async function advance(auto, skipErr) {
+    stuckTicks = 0;
     if (st.sleep.endOfTrack && auto) { st.sleep.endOfTrack = false; emit('sleep'); stopForSleep(); return; }
     const n = nextPos(auto);
-    if (!n) { st.playing = false; emit('state'); emit('ended'); return; }
+    if (!n) { want = false; st.playing = false; emit('state'); emit('ended'); return; }
     if (n.i === st.index && auto && !skipErr) {
-      const d = curDeck(); st.rep = n.rep; d.el.currentTime = 0; emit('repeat', { rep: st.rep, times: cur().times || 1 });
-      emit('track', cur()); await playEl(d, 0); return;
+      const d = curDeck(); st.rep = n.rep; try { d.el.currentTime = 0; } catch (e) {} emit('repeat', { rep: st.rep, times: cur().times || 1 });
+      emit('track', cur()); updateSession(); await playEl(d, 0); checkStarted(d); return;
     }
     await startIndex(n.i, { rep: n.rep });
   }
@@ -194,6 +209,10 @@ const Engine = (() => {
   setInterval(() => {
     const d = curDeck(), el = d.el;
     if (!el.src || !isFinite(el.duration)) return;
+    // Watchdog: some iPhones never send 'ended' (or stop just short of the end). Move on ourselves.
+    if (want && !xfading && !loading && el.duration > 0 && (el.ended || el.paused) && el.duration - el.currentTime < 0.75) {
+      if (++stuckTicks >= 5) { stuckTicks = 0; advance(true); return; }
+    } else stuckTicks = 0;
     const remain = (el.duration - el.currentTime) / (el.playbackRate || 1);
     if (st.playing && Math.abs(el.currentTime - lastPos) > 0.9) { lastPos = el.currentTime; emit('position', el.currentTime); }
     if (st.sleep.until && Date.now() >= st.sleep.until) { st.sleep.until = 0; emit('sleep'); stopForSleep(); return; }
@@ -221,6 +240,7 @@ const Engine = (() => {
   }
 
   function stopForSleep() {
+    want = false;
     const d = curDeck();
     if (!ctx) { d.el.pause(); return; }
     ramp(nodes.master.gain, 0.0001, 6);
@@ -235,6 +255,7 @@ const Engine = (() => {
     await playEl(d, st.fx.fade ? 0.3 : 0);
   }
   function pause() {
+    want = false;
     const d = curDeck();
     if (ctx && st.fx.fade && !d.el.paused) { ramp(d.fade.gain, 0.0001, 0.25); setTimeout(() => d.el.pause(), 260); st.playing = false; emit('state'); }
     else d.el.pause();

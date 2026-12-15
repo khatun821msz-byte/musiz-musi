@@ -855,7 +855,13 @@ const App = (() => {
 
   /* progress loop */
   let countTok = null;
-  function loop() {
+  let lastUi = 0;
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const vidOn = $('#np').classList.contains('is-video');
+    if (npOpen && !vidOn && S.settings.viz !== 'off' && Engine.st.playing) Viz.draw(); else if (npOpen && !vidOn) Viz.idle();
+    if (now - lastUi < (seeking ? 16 : 200)) return; // progress bar and times: 5 updates a second is plenty
+    lastUi = now || 0;
     const el = Engine.el(), cur = Engine.current();
     if (cur) {
       const d = el.duration, ct = el.currentTime;
@@ -872,8 +878,6 @@ const App = (() => {
       if (npOpen) Lyrics.tick(ct);
       Car.tick(pct);
     }
-    if (npOpen && S.settings.viz !== 'off' && Engine.st.playing) Viz.draw(); else if (npOpen) Viz.idle();
-    requestAnimationFrame(loop);
   }
 
   /* sleep timer */
